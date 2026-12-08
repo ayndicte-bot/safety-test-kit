@@ -1,0 +1,111 @@
+{
+  "suite": "Firmware integrity check - interface-level integration",
+  "cases": [
+    {
+      "id": "INT-01",
+      "title": "cold reset: snapshot before Mcu_Init keeps the reset cause",
+      "steps": [
+        {"op": "reset", "args": {"kind": "cold"}},
+        {"op": "snapshot"},
+        {"op": "init"},
+        {"op": "integrity_check"}
+      ],
+      "expect": [
+        {"path": "result_slot.0", "equals": 0},
+        {"path": "error_cbk", "equals": null},
+        {"path": "regs.RSTSTAT", "equals": 0},
+        {"path": "snapshot_valid", "equals": true}
+      ]
+    },
+    {
+      "id": "INT-02",
+      "title": "warm reset: snapshot carries RSTSTAT=0x2",
+      "steps": [
+        {"op": "reset", "args": {"kind": "warm"}},
+        {"op": "snapshot"},
+        {"op": "init"},
+        {"op": "integrity_check"}
+      ],
+      "expect": [
+        {"path": "result_slot.0", "equals": 0},
+        {"path": "snapshot.RSTSTAT", "equals": 2}
+      ]
+    },
+    {
+      "id": "INT-03",
+      "title": "corrupted register before snapshot is detected",
+      "steps": [
+        {"op": "reset", "args": {"kind": "cold"}},
+        {"op": "poke", "args": {"reg": "SMU_AG", "value": 3735928559}},
+        {"op": "snapshot"},
+        {"op": "init"},
+        {"op": "integrity_check"}
+      ],
+      "expect": [
+        {"path": "result_slot.0", "equals": 1},
+        {"path": "error_cbk", "equals": 57345},
+        {"path": "snapshot.SMU_AG", "equals": 3735928559}
+      ]
+    },
+    {
+      "id": "INT-04",
+      "title": "snapshot after Mcu_Init loses the reset cause",
+      "steps": [
+        {"op": "reset", "args": {"kind": "cold"}},
+        {"op": "init"},
+        {"op": "snapshot"},
+        {"op": "integrity_check"}
+      ],
+      "expect": [
+        {"path": "result_slot.0", "equals": 2},
+        {"path": "error_cbk", "equals": 57345},
+        {"path": "snapshot_valid", "equals": false}
+      ]
+    },
+    {
+      "id": "INT-05",
+      "title": "system reset: snapshot valid",
+      "steps": [
+        {"op": "reset", "args": {"kind": "system"}},
+        {"op": "snapshot"},
+        {"op": "init"},
+        {"op": "integrity_check"}
+      ],
+      "expect": [
+        {"path": "result_slot.0", "equals": 0},
+        {"path": "snapshot.RSTSTAT", "equals": 4}
+      ]
+    },
+    {
+      "id": "INT-06",
+      "title": "application reset: snapshot valid",
+      "steps": [
+        {"op": "reset", "args": {"kind": "application"}},
+        {"op": "snapshot"},
+        {"op": "init"},
+        {"op": "integrity_check"}
+      ],
+      "expect": [
+        {"path": "result_slot.0", "equals": 0},
+        {"path": "snapshot.RSTSTAT", "equals": 8}
+      ]
+    },
+    {
+      "id": "INT-07",
+      "title": "fault injected after snapshot does not affect the integrity check",
+      "steps": [
+        {"op": "reset", "args": {"kind": "cold"}},
+        {"op": "snapshot"},
+        {"op": "poke", "args": {"reg": "SMU_AG", "value": 3735928559}},
+        {"op": "init"},
+        {"op": "integrity_check"}
+      ],
+      "expect": [
+        {"path": "result_slot.0", "equals": 0},
+        {"path": "error_cbk", "equals": null},
+        {"path": "regs.SMU_AG", "equals": 3735928559},
+        {"path": "snapshot.RSTSTAT", "equals": 1}
+      ]
+    }
+  ]
+}

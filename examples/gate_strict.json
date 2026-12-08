@@ -1,0 +1,9 @@
+{
+  "thresholds": {
+    "line": 100,
+    "function": 100,
+    "branch": 100
+  },
+  "overrides": {},
+  "exemptions": []
+}

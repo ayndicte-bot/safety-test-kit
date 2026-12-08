@@ -1,0 +1,16 @@
+{
+  "thresholds": {
+    "line": 100,
+    "function": 100,
+    "branch": 90
+  },
+  "overrides": {},
+  "exemptions": [
+    {
+      "file": "src/fw_integrity.c",
+      "lines": [42],
+      "reason": "defensive default branch, unreachable by design; reviewed 2026-12-09",
+      "owner": "safety-test"
+    }
+  ]
+}

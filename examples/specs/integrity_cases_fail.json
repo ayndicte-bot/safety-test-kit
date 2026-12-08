@@ -1,0 +1,18 @@
+{
+  "suite": "Firmware integrity check - interface-level integration (intentional failure demo)",
+  "cases": [
+    {
+      "id": "INT-01",
+      "title": "cold reset: wrong expectation to demonstrate a failing gate",
+      "steps": [
+        {"op": "reset", "args": {"kind": "cold"}},
+        {"op": "snapshot"},
+        {"op": "init"},
+        {"op": "integrity_check"}
+      ],
+      "expect": [
+        {"path": "result_slot.0", "equals": 1}
+      ]
+    }
+  ]
+}
